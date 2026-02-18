@@ -809,46 +809,10 @@ def replicate_noise(max_iter, task_id):
         F1_freq, W1_sum = aggregate_edge_frequency(G1_list)
         
         G1_consensus = threshold_by_frequency(F1_freq, thr=0.5)
-            
-        nodes = names # G1_consensus.nodes()
-        
-        A1 = nx.to_numpy_array(G1_consensus, nodelist=sorted(G1_consensus.nodes()), weight='weight', dtype=float)
-        A1 = pd.DataFrame(A1, index=names, columns=names)
-        edges = A1.reset_index().melt(id_vars='index', var_name='target', value_name='weight')
-        edges = edges.rename(columns={'index': 'source'})
-        
-        edges = edges[edges['weight'] != 0]
-        edges = edges[edges['source'] != edges['target']]
-        edges['abs_weight'] = np.abs(edges['weight'])
-        edges.sort_values(by="weight", ascending=False).iloc[:100]
-        
-        pathway_dict = {re.sub(r'\[.*?\]|\(.*?\)|\{.*?\}', '', str(val)).strip(): feature_labels['Pathway'].iloc[idx]
-                            for idx, val in enumerate(feature_labels['Name'])}
-            
-        product_dict = {re.sub(r'\[.*?\]|\(.*?\)|\{.*?\}', '', str(val)).strip(): feature_labels['Product'].iloc[idx]
-                            for idx, val in enumerate(feature_labels['Name'])}
-            
-        edges['Source_names'] = edges['source']
-        edges['Target_names'] = edges['target']
-        edges.to_csv(f'S1 Table.csv', index=False)
 
         F2_freq, W1_sum = aggregate_edge_frequency(G2_list)
         G2_consensus = threshold_by_frequency(F2_freq, thr=0.5)
-            
-        #nodes = G2_consensus.nodes()
-        A2 = nx.to_numpy_array(G2_consensus, nodelist=sorted(G2_consensus.nodes()), weight='weight', dtype=float)
-        A2 = pd.DataFrame(A2, index=names, columns=names)
-        edges = A2.reset_index().melt(id_vars='index', var_name='target', value_name='weight')
-        edges = edges.rename(columns={'index': 'source'})
-        
-        edges = edges[edges['weight'] != 0]
-        edges = edges[edges['source'] != edges['target']]
-        edges['abs_weight'] = np.abs(edges['weight'])
-        edges.sort_values(by="weight", ascending=False).iloc[:100]
-        edges['Source_names'] = edges['source']
-        edges['Target_names'] = edges['target']
-        edges.to_csv(f'S2 Table.csv', index=False)
-    
+                
     if len(r2_outs) > 1:
         r2_outs = np.asarray(r2_outs)
         r2_mean = np.mean(r2_outs, axis=0)

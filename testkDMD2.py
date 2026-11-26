@@ -271,9 +271,18 @@ def process_kernel_grid_item(i, j, val, grid_row, species, features, names, prod
             
         kernOutbias = kernOutbias + 1e-3 * np.eye(kernOutbias.shape[0])
 
+        _, kernOutFull = kernel_gradient(kernel=param[0], inputs=inputs + bias[:, np.newaxis], 
+                                                gamma=1e-3, coef0=param[2],
+                                                degree=param[3], gamma1=param[4], delta1=beta, coef2=0.1 * np.var(bias[:, np.newaxis]),
+                                                coef3=param[7], adj_matrix=adj_matrix)
+            
+        kernOutFull = kernOutFull + 1e-3 * np.eye(kernOutFull.shape[0])
+
+        N = W.dot(kernOutFull) - W.dot(kernOutbias) - np.linalg.multi_dot([W, grad1, inputs.T.reshape(-1, inputs.T.shape[-1]),])
+
         fluctuations = inputs - bias[:, np.newaxis]
         # N is nonlinear residual term of Taylor series (full model - bias - linear dynamics)
-        N = W.dot(kernOut1 + kernOutbias) - W.dot(kernOutbias) - np.linalg.multi_dot([W, grad1, inputs.T.reshape(-1, inputs.T.shape[-1]),])
+       # N = W.dot(kernOut1 + kernOutbias) - W.dot(kernOutbias) - np.linalg.multi_dot([W, grad1, inputs.T.reshape(-1, inputs.T.shape[-1]),])
        # N = W.dot(kernOut1) - 0 - np.linalg.multi_dot([W, grad1, inputs.T.reshape(-1, inputs.T.shape[-1]),])
         # N = Bu
         u, s2, v = np.linalg.svd(N, full_matrices=False) # SVD of nonlinear forcing parts
@@ -526,8 +535,8 @@ def eval_kernel(input_X1, input_X2, n_modes, input_X3, Pheno, Pheno_t, outputs, 
 
     # System reduction via HSV ranking 
     
-    important_states1, hsv1 = gramian_hsv_ranking(species_kernels['kernel_outputs'][0]["K_full"][0], species_kernels['kernel_outputs'][0]["B"][0], species_kernels['kernel_outputs'][0]["C_full"][0] , k=50)
-    important_states2, hsv2 = gramian_hsv_ranking(species_kernels['kernel_outputs'][2]["K_full"][0], species_kernels['kernel_outputs'][2]["B"][0] , species_kernels['kernel_outputs'][2]["C_full"][0] , k=50)
+    important_states1, hsv1 = gramian_hsv_ranking(species_kernels['kernel_outputs'][0]["K_full"][0], species_kernels['kernel_outputs'][0]["B"][0], species_kernels['kernel_outputs'][0]["C_full"][0] , k=120)
+    important_states2, hsv2 = gramian_hsv_ranking(species_kernels['kernel_outputs'][2]["K_full"][0], species_kernels['kernel_outputs'][2]["B"][0] , species_kernels['kernel_outputs'][2]["C_full"][0] , k=120)
 
     names = np.asarray(names)
     features = np.asarray(features)

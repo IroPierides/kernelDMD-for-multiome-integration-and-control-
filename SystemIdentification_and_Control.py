@@ -830,8 +830,19 @@ def system_reIdendification(inputs, inputs_t, coef, adj_matrix_kept, n_phenos, P
                                                 coef3=1, adj_matrix=adj_matrix_kept)
             
     kernOutbias = kernOutbias +  1e-3 * np.eye(kernOutbias.shape[0])
+
+    beta = - coef * np.mean(np.dot(bias[:, np.newaxis], bias[:, np.newaxis].T)) 
+    _, kernOutFull = kernel_gradient(kernel="sigmoid", inputs=inputs + bias[:, np.newaxis], 
+                                                gamma=coef, coef0=None,
+                                                degree=None, gamma1=coef, delta1=beta, coef2=0.5 * np.var(bias[:, np.newaxis]),
+                                                coef3=1, adj_matrix=adj_matrix_kept)
+            
+    kernOutFull = kernOutFull +  1e-3 * np.eye(kernOutFull.shape[0])
+
+    N = W.dot(kernOutFull) - W.dot(kernOutbias) - np.linalg.multi_dot([W, grad, inputs.T.reshape(-1, inputs.T.shape[-1]),])
+    
     # N is nonlinear residual term of Taylor series (full model - bias - linear dynamics)
-    N = W.dot(kernOut + kernOutbias) - W.dot(kernOutbias) - np.linalg.multi_dot([W, grad, inputs.T.reshape(-1, inputs.T.shape[-1]),])
+  #  N = W.dot(kernOut + kernOutbias) - W.dot(kernOutbias) - np.linalg.multi_dot([W, grad, inputs.T.reshape(-1, inputs.T.shape[-1]),])
    # N = W1.dot(kernOut1) - 0 - np.linalg.multi_dot([W1, grad1, inputs1_keep.T.reshape(-1, inputs1_keep.T.shape[-1]),])
         # N = Bu
     u, s2, v = np.linalg.svd(N, full_matrices=False) # SVD of nonlinear forcing parts

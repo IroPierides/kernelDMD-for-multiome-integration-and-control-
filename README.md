@@ -21,3 +21,5 @@ conda activate /path/to/files/env
 python3 testkDMD.py
 
 conda deactivate
+
+Correction note: we found a mistake in the original code for the nonlinear part calculation and in this version we update it to the correct one. Phenocopy accuracies should now be higher for all outputs. 
